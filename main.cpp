@@ -275,3 +275,49 @@ void biggestTrees() {
         cout << f->name << "\n";
     }
 }
+
+int main() {
+    string line;
+    while(getline(cin, line)) {
+        if(line.empty()) continue;
+        int space1 = line.find(' ');
+        string cmd = line.substr(0, space1);
+        if(cmd == "CREATE") {
+            createFile(line.substr(space1 + 1));
+        } else if(cmd == "READ") {
+            readFile(line.substr(space1 + 1));
+        } else if(cmd == "INSERT") {
+            int space2 = line.find(' ', space1 + 1);
+            string name = line.substr(space1 + 1, space2 - space1 - 1);
+            string content = line.substr(space2 + 1);
+            insertFile(name, content);
+        } else if(cmd == "UPDATE") {
+            int space2 = line.find(' ', space1 + 1);
+            string name = line.substr(space1 + 1, space2 - space1 - 1);
+            string content = line.substr(space2 + 1);
+            updateFile(name, content);
+        } else if(cmd == "SNAPSHOT") {
+            int space2 = line.find(' ', space1 + 1);
+            string name = line.substr(space1 + 1, space2 - space1 - 1);
+            string msg = line.substr(space2 + 1);
+            snapshotFile(name, msg);
+        } else if(cmd == "ROLLBACK") {
+            if(space1 == string::npos) continue;
+            int space2 = line.find(' ', space1 + 1);
+            if(space2 == string::npos) {
+                rollbackFile(line.substr(space1 + 1), -1);
+            } else {
+                string name = line.substr(space1 + 1, space2 - space1 - 1);
+                int vid = stoi(line.substr(space2 + 1));
+                rollbackFile(name, vid);
+            }
+        } else if(cmd == "HISTORY") {
+            historyFile(line.substr(space1 + 1));
+        } else if(cmd == "RECENT_FILES") {
+            recentFiles();
+        } else if(cmd == "BIGGEST_TREES") {
+            biggestTrees();
+        }
+    }
+    return 0;
+}
