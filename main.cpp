@@ -151,3 +151,52 @@ public:
     }
     bool empty() { return heap.empty(); }
 };
+
+FileHashMap fileSystem;
+
+void createFile(string name) {
+    if(fileSystem.get(name) != nullptr) return;
+    File* f = new File();
+    f->name = name;
+    f->total_versions = 1;
+    time_t now = time(nullptr);
+    f->last_modified = now;
+    TreeNode* root = new TreeNode();
+    root->version_id = 0;
+    root->content = "";
+    root->message = "Initial snapshot";
+    root->created_timestamp = now;
+    root->snapshot_timestamp = now;
+    root->parent = nullptr;
+    f->root = root;
+    f->active_version = root;
+    f->version_map.put(0, root);
+    fileSystem.put(name, f);
+}
+
+void readFile(string name) {
+    File* f = fileSystem.get(name);
+    if(!f) return;
+    cout << f->active_version->content << "\n";
+}
+
+void insertFile(string name, string content) {
+    File* f = fileSystem.get(name);
+    if(!f) return;
+    time_t now = time(nullptr);
+    f->last_modified = now;
+    if(f->active_version->message != "") {
+        TreeNode* nv = new TreeNode();
+        nv->version_id = f->total_versions++;
+        nv->content = f->active_version->content + content;
+        nv->message = "";
+        nv->created_timestamp = now;
+        nv->snapshot_timestamp = 0;
+        nv->parent = f->active_version;
+        f->active_version->children.push_back(nv);
+        f->active_version = nv;
+        f->version_map.put(nv->version_id, nv);
+    } else {
+        f->active_version->content += content;
+    }
+}
