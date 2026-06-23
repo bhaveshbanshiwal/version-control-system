@@ -200,3 +200,47 @@ void insertFile(string name, string content) {
         f->active_version->content += content;
     }
 }
+
+void updateFile(string name, string content) {
+    File* f = fileSystem.get(name);
+    if(!f) return;
+    time_t now = time(nullptr);
+    f->last_modified = now;
+    if(f->active_version->message != "") {
+        TreeNode* nv = new TreeNode();
+        nv->version_id = f->total_versions++;
+        nv->content = content;
+        nv->message = "";
+        nv->created_timestamp = now;
+        nv->snapshot_timestamp = 0;
+        nv->parent = f->active_version;
+        f->active_version->children.push_back(nv);
+        f->active_version = nv;
+        f->version_map.put(nv->version_id, nv);
+    } else {
+        f->active_version->content = content;
+    }
+}
+
+void snapshotFile(string name, string message) {
+    File* f = fileSystem.get(name);
+    if(!f) return;
+    if(f->active_version->message != "") return;
+    f->active_version->message = message;
+    f->active_version->snapshot_timestamp = time(nullptr);
+}
+
+void rollbackFile(string name, int versionId) {
+    File* f = fileSystem.get(name);
+    if(!f) return;
+    if(versionId == -1) {
+        if(f->active_version->parent) {
+            f->active_version = f->active_version->parent;
+        }
+    } else {
+        TreeNode* target = f->version_map.get(versionId);
+        if(target) {
+            f->active_version = target;
+        }
+    }
+}
