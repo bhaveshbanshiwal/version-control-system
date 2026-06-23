@@ -103,3 +103,51 @@ public:
         return res;
     }
 };
+
+class MaxHeap {
+    vector<File*> heap;
+    int type;
+    void heapifyUp(int idx) {
+        if(idx == 0) return;
+        int p = (idx - 1) / 2;
+        if(compare(heap[idx], heap[p])) {
+            swap(heap[idx], heap[p]);
+            heapifyUp(p);
+        }
+    }
+    void heapifyDown(int idx) {
+        int l = 2 * idx + 1;
+        int r = 2 * idx + 2;
+        int largest = idx;
+        if(l < heap.size() && compare(heap[l], heap[largest])) largest = l;
+        if(r < heap.size() && compare(heap[r], heap[largest])) largest = r;
+        if(largest != idx) {
+            swap(heap[idx], heap[largest]);
+            heapifyDown(largest);
+        }
+    }
+    bool compare(File* a, File* b) {
+        if(type == 0) {
+            if(a->last_modified != b->last_modified) return a->last_modified > b->last_modified;
+            return a->name < b->name;
+        } else {
+            if(a->total_versions != b->total_versions) return a->total_versions > b->total_versions;
+            return a->name < b->name;
+        }
+    }
+public:
+    MaxHeap(int t) : type(t) {}
+    void push(File* f) {
+        heap.push_back(f);
+        heapifyUp(heap.size() - 1);
+    }
+    File* pop() {
+        if(heap.empty()) return nullptr;
+        File* res = heap[0];
+        heap[0] = heap.back();
+        heap.pop_back();
+        heapifyDown(0);
+        return res;
+    }
+    bool empty() { return heap.empty(); }
+};
