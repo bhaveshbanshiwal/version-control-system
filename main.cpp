@@ -244,3 +244,34 @@ void rollbackFile(string name, int versionId) {
         }
     }
 }
+
+void historyFile(string name) {
+    File* f = fileSystem.get(name);
+    if(!f) return;
+    for(int i=0; i<f->total_versions; i++) {
+        TreeNode* v = f->version_map.get(i);
+        if(v && v->message != "") {
+            cout << v->version_id << " " << v->snapshot_timestamp << " " << v->message << "\n";
+        }
+    }
+}
+
+void recentFiles() {
+    vector<File*> files = fileSystem.getAllFiles();
+    MaxHeap heap(0);
+    for(File* f : files) heap.push(f);
+    while(!heap.empty()) {
+        File* f = heap.pop();
+        cout << f->name << "\n";
+    }
+}
+
+void biggestTrees() {
+    vector<File*> files = fileSystem.getAllFiles();
+    MaxHeap heap(1);
+    for(File* f : files) heap.push(f);
+    while(!heap.empty()) {
+        File* f = heap.pop();
+        cout << f->name << "\n";
+    }
+}
