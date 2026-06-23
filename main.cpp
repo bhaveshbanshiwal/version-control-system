@@ -48,3 +48,58 @@ public:
         return nullptr;
     }
 };
+
+struct File {
+    string name;
+    TreeNode* root;
+    TreeNode* active_version;
+    HashMap version_map;
+    int total_versions;
+    time_t last_modified;
+};
+struct FileHashNode {
+    string key;
+    File* val;
+    FileHashNode* next;
+};
+class FileHashMap {
+    FileHashNode** table;
+    int capacity;
+    int hashFunc(const string& s) {
+        unsigned long hash = 5381;
+        for(char c : s) hash = ((hash << 5) + hash) + c;
+        return hash % capacity;
+    }
+public:
+    FileHashMap() {
+        capacity = 10007;
+        table = new FileHashNode*[capacity];
+        for(int i=0; i<capacity; i++) table[i] = nullptr;
+    }
+    void put(string key, File* val) {
+        int idx = hashFunc(key);
+        FileHashNode* curr = table[idx];
+        while(curr) {
+            if(curr->key == key) { curr->val = val; return; }
+            curr = curr->next;
+        }
+        table[idx] = new FileHashNode{key, val, table[idx]};
+    }
+    File* get(string key) {
+        int idx = hashFunc(key);
+        FileHashNode* curr = table[idx];
+        while(curr) {
+            if(curr->key == key) return curr->val;
+            curr = curr->next;
+        }
+        return nullptr;
+    }
+    vector<File*> getAllFiles() {
+        vector<File*> res;
+        for(int i=0; i<capacity; i++) {
+            FileHashNode* curr = table[i];
+            while(curr) { res.push_back(curr->val); curr = curr->next; }
+        }
+        return res;
+    }
+};
