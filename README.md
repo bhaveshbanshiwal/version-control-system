@@ -1,0 +1,1 @@
+# Assignment 1\nRun `./compile.sh` and `./fs`\n
